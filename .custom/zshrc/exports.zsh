@@ -2,13 +2,12 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # snap
-snap_other_path="/var/lib/snapd/snap/bin"
-snap_bin_path="/snap/bin"
-if [ -n "${PATH##*${snap_bin_path}}" -a -n "${PATH##*${snap_bin_path}:*}" ]; then
-    export PATH=$PATH:${snap_bin_path}
-    export PATH=$PATH:${snap_other_path}
-    export PATH=/var/lib/snapd/snap/bin:$PATH
-fi
+for snap_dir in /snap/bin /var/lib/snapd/snap/bin; do
+  case ":$PATH:" in
+    *":$snap_dir:"*) ;;
+    *) export PATH="$PATH:$snap_dir" ;;
+  esac
+done
 # snap end
 
 # pnpm
@@ -19,9 +18,12 @@ case ":$PATH:" in
 esac
 # pnpm end
 
-# winapps
-export PATH=$HOME/.local/bin:$PATH
-# winapps end
+# bin
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+# bin end
 
 # nvm
 export NVM_DIR="$HOME/.nvm"
@@ -35,5 +37,13 @@ export STARSHIP_CONFIG=~/.custom/configs/starship.toml
 # snappy-switcher
 export SNAPPY_BINARY="/usr/bin/snappy-switcher"
 # snappy-switcher end
+
+# android sdk manager
+export ANDROID_HOME=/opt/android-sdk
+case ":$PATH:" in
+  *":$ANDROID_HOME/cmdline-tools/latest/bin:"*) ;;
+  *) export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin" ;;
+esac
+# android sdk manager end
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
