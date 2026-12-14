@@ -19,23 +19,42 @@ hl.on("window.close", function(w)
     maximized[w.address] = nil
 end)
 
--- Raise the focused window above others on any focus change.
--- Fixes alt+tab via snappy-switcher where the focused window
--- doesn't get raised above the previous one.
--- A fullscreen window is the exception, Hyprland ignores z-order changes on it, so alt+tab
--- back to it lands focus while it stays buried behind the maximized floats. Pushing the
--- other windows down instead does raise it, because nothing is left above it.
-hl.on("window.active", function(focusedWindow, reason)
-    if focusedWindow ~= nil and focusedWindow.fullscreen > 0 then
-        for _, otherWindow in ipairs(hl.get_windows()) do
-            if otherWindow.address ~= focusedWindow.address and otherWindow.workspace ~= nil and otherWindow.workspace.id == focusedWindow.workspace.id then
-                hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = "address:" .. otherWindow.address }))
-            end
+-- raise the focused window above others on any focus change
+-- fixes alt+tab via snappy-switcher where the focused window
+-- doesn't get raised above the previous one
+-- the raise is silently dropped when a maximized xwayland window is involved, a proton
+-- game covering the monitor keeps the top of the stack and hyprland ignores the raise, so
+-- the focused window only reaches the front if everything else is pushed down instead
+-- the check is on covered monitor area and not on fullscreen alone, because a maximized
+-- float reports fullscreen = 0 and would take the branch that never works there
+local minCoverRatio = 0.95
+
+local function coversMonitor(focusedWindow)
+    if not focusedWindow.floating or focusedWindow.size == nil or focusedWindow.monitor == nil then
+        return false
+    end
+
+    return focusedWindow.size.x / focusedWindow.monitor.width > minCoverRatio
+        and focusedWindow.size.y / focusedWindow.monitor.height > minCoverRatio
+end
+
+local function lowerOtherWindows(focusedWindow)
+    for _, otherWindow in ipairs(hl.get_windows()) do
+        if otherWindow.address ~= focusedWindow.address and otherWindow.workspace ~= nil and otherWindow.workspace.id == focusedWindow.workspace.id then
+            hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = "address:" .. otherWindow.address }))
         end
+    end
+end
+
+hl.on("window.active", function(focusedWindow, reason)
+    if focusedWindow == nil then return end
+
+    if focusedWindow.fullscreen > 0 or coversMonitor(focusedWindow) then
+        lowerOtherWindows(focusedWindow)
         return
     end
 
-    hl.exec_cmd("hyprctl dispatch 'hl.dsp.window.bring_to_top()'")
+    hl.dispatch(hl.dsp.window.bring_to_top())
 end)
 
 hl.on("hyprland.start", function()
