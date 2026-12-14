@@ -35,6 +35,11 @@
    ],
    "fallbacks": [],
    "providers": {
+      "@dagimg-dot/store.vicinae.wifi-commander": {
+         "preferences": {
+            "network-cli-tool": "nmcli"
+         }
+      },
       "calculator": {
          "preferences": {
             "backend": "qalculate",
