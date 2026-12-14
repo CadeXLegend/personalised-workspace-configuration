@@ -1,10 +1,6 @@
-[Audio]
-Volume=100
-
 [General]
 ColorScheme=Sweet
 FloatingFooterTrigger=BottomMouseMovement
-FooterStyle=floating
 GuiStyle=kvantum-dark
 RememberWindowGeometry=true
 ShowHeader=false
@@ -16,5 +12,4 @@ HWDecoding=vaapi
 
 [Playlist]
 PlaybackBehavior=StopAfterLast
-PlaylistWidth=191.17647058823528
 Position=left

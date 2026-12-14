@@ -23,6 +23,8 @@
 !.config/mako/config
 !.config/haruna/
 !.config/haruna/**
+# the live file holds the last played path and per-machine state
+.config/haruna/haruna.conf
 !.config/mpv/
 !.config/mpv/**
 !.local/
