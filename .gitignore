@@ -30,3 +30,13 @@
 !.local/share/vicinae/
 !.local/share/vicinae/themes/
 !.local/share/vicinae/themes/**
+# agent prompt and skill files that must travel with the machine
+!.agents/
+!.agents/skills/
+!.agents/skills/plain-speech/
+!.agents/skills/plain-speech/**
+!.pi/
+!.pi/agent/
+# everything else under the agent dir stays out of the walk: npm/ alone is 377M
+.pi/agent/*
+!.pi/agent/APPEND_SYSTEM.md
